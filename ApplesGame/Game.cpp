@@ -162,6 +162,15 @@ namespace ApplesGame
 					// Update score
 					++game.numEatenApples;
 
+					// Check victory condition
+					if (!(game.gameMode & InfiniteApples) &&
+						game.numApples == 0)
+					{
+						game.state = GameState::Victory;
+						game.timeSinceGameFinish = 0.f;
+						game.background.setFillColor(sf::Color::Green);
+					}
+
 					// Check acceleration mode
 					if (game.gameMode & AcceleratePlayer)
 					{
@@ -169,25 +178,28 @@ namespace ApplesGame
 					}
 
 					game.appleSound.play();
-
 					UpdateUI(game);
 				}
 			}
 
 			// Rocks
-			for (int i = 0; i < NUM_ROCKS; ++i)
+			if (game.state == GameState::Playing)
 			{
-				if (IsRockCollideWithPlayer(
-					game.rocks[i],
-					game.player))
+				for (int i = 0; i < NUM_ROCKS; ++i)
 				{
-					FinishGame(game);
-					break;
+					if (IsRockCollideWithPlayer(
+						game.rocks[i],
+						game.player))
+					{
+						FinishGame(game);
+						break;
+					}
 				}
 			}
 
 			// Screen borders
-			if (IsPlayerOutsideScreen(game.player))
+			if (game.state == GameState::Playing &&
+				IsPlayerOutsideScreen(game.player))
 			{
 				FinishGame(game);
 			}
@@ -195,7 +207,6 @@ namespace ApplesGame
 		else if (game.state == GameState::GameOver)
 		{
 			game.timeSinceGameFinish += deltaTime;
-
 			game.background.setFillColor(sf::Color::Red);
 
 			if (game.timeSinceGameFinish >= PAUSE_LENGTH)
@@ -204,6 +215,17 @@ namespace ApplesGame
 				RestartGame(game);
 			}
 		}
+		else if (game.state == GameState::Victory)
+		{
+			game.timeSinceGameFinish += deltaTime;
+
+			if (game.timeSinceGameFinish >= PAUSE_LENGTH)
+			{
+				game.background.setFillColor(sf::Color::Black);
+				RestartGame(game);
+			}
+		}
+
 		UpdateUI(game);
 	}
 
@@ -293,6 +315,25 @@ namespace ApplesGame
 			SCREEN_HEIGHT / 2.f
 		);
 
+		// Victory
+		game.victoryText.setFont(game.font);
+		game.victoryText.setCharacterSize(64);
+		game.victoryText.setFillColor(sf::Color::White);
+		game.victoryText.setString("YOU WIN!");
+
+		sf::FloatRect victoryBounds =
+			game.victoryText.getLocalBounds();
+
+		game.victoryText.setOrigin(
+			victoryBounds.left + victoryBounds.width / 2.f,
+			victoryBounds.top + victoryBounds.height / 2.f
+		);
+
+		game.victoryText.setPosition(
+			SCREEN_WIDTH / 2.f,
+			SCREEN_HEIGHT / 2.f
+		);
+
 		// Update score display
 		UpdateUI(game);
 	}
@@ -305,15 +346,20 @@ namespace ApplesGame
 	}
 
 	void DrawUI(Game& game, sf::RenderWindow& window)
-	{
-		window.draw(game.scoreText);
-		window.draw(game.controlsText);
+{
+    window.draw(game.scoreText);
+    window.draw(game.controlsText);
 
-		if (game.state == GameState::GameOver)
-		{
-			window.draw(game.gameOverText);
-		}
-	}
+    if (game.state == GameState::GameOver)
+    {
+        window.draw(game.gameOverText);
+    }
+
+    if (game.state == GameState::Victory)
+    {
+        window.draw(game.victoryText);
+    }
+}
 
 	void DeinializeGame(Game& game)
 	{

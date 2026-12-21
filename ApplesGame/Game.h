@@ -13,7 +13,8 @@ namespace ApplesGame
 	{
 		SelectingMode,
 		Playing,
-		GameOver
+		GameOver,
+		Victory
 	};
 
 	// Game mode flags
@@ -56,10 +57,10 @@ namespace ApplesGame
 
 		// UI
 		sf::Font font;
-
 		sf::Text scoreText;
 		sf::Text controlsText;
 		sf::Text gameOverText;
+		sf::Text victoryText;
 	};
 
 	void RestartGame(Game& game);
